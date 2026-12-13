@@ -1,8 +1,19 @@
 # Pattern / laser — step-by-step user guide
 
-For version 0.4.0 · Updated November 20, 2026
+For version 0.4.0 · Updated December 12, 2026
 
 Convert leather-pattern PDFs into SVG geometry for xTool Studio. Start with the practice project below, then follow the numbered workflow for your own PDF. Files opened in the utility are processed in your browser. The offline HTML contains its PDF engine and the supplied YOMMY sample.
+
+## My local pattern library
+
+1. Expand **My local pattern library** at the top of the left sidebar.
+2. To import an existing private library, extract its ZIP first, click **Import library folder**, and select the whole extracted folder containing `manifest.json`. Original PDFs and saved page projects are copied into this browser. Nothing is uploaded. Reimporting the same folder preserves your saved edits.
+3. Search by filename, library ID or page number. Choose a page, then click **Open saved page**. Save your current work first; opening replaces the editor. Its stored source PDF is attached when its fingerprint and dimensions match. Legacy projects without a source fingerprint can still reopen their geometry.
+4. Click **Save current page to library** to save edits locally. An opened library page is updated; saving another PDF/page creates a new entry. Other pages are preserved. New PDF imports also retain the original PDF for continued tracing.
+5. **Download backup** saves the selected stored page as a project file. Use the toolbar's **Save project** to back up unsaved editor changes. Keep your original PDFs as well.
+6. **Remove page** deletes that stored snapshot after confirmation. The stored PDF is removed when no saved pages use it. Open editor work and downloaded files remain available.
+
+The library belongs to this browser profile on this site address. Other visitors see their own empty library. It does not sync between devices, browsers, the GitHub Pages site, the ChatGPT Site or the offline HTML. Import the folder once in each place you use. Keep your browser profile and local folder private to your OS account. Clearing site data or using a temporary/private browsing profile can remove saved data, so keep downloaded backups. Raster projects always require a fresh overlay and scale acknowledgement after reopening.
 
 ## Practice with the reviewed sample
 

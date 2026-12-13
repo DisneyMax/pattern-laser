@@ -24,3 +24,5 @@ button{border-color:var(--control-border)}button:hover{background:var(--hover)}b
 .geom.junction-context{opacity:.16;filter:none}.geom.junction-trace{stroke:#168bd2!important;stroke-width:2.5px!important;vector-effect:non-scaling-stroke;filter:none}
 .junction-paths{display:grid;gap:7px}.junction-path{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.5}.junction-path:focus-visible{outline:2px solid #168bd2;outline-offset:2px}
 .junction-exclusion-preview{fill:none;stroke:#d4543d;stroke-width:2.5px;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
+
+.library-preview{width:100%;max-height:160px;object-fit:contain;margin-top:10px}#localLibrary summary{cursor:pointer;font-weight:600}#libraryCount{font-weight:400}

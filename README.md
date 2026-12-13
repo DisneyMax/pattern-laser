@@ -10,6 +10,17 @@ Open [the public GitHub Pages utility](https://disneymax.github.io/pattern-laser
 
 Follow the [step-by-step user guide](docs/USER_GUIDE.md), or download the [PDF guide](docs/Pattern_Laser_User_Guide.pdf).
 
+## My local pattern library
+
+1. Expand **My local pattern library** at the top of the left sidebar.
+2. To import an existing private library, extract its ZIP first, click **Import library folder**, and select the whole extracted folder containing `manifest.json`. Original PDFs and saved page projects are copied into this browser. Nothing is uploaded. Reimporting the same folder preserves your saved edits.
+3. Search by filename, library ID or page number. Choose a page, then click **Open saved page**. Save your current work first; opening replaces the editor. Its stored source PDF is attached when its fingerprint and dimensions match. Legacy projects without a source fingerprint can still reopen their geometry.
+4. Click **Save current page to library** to save edits locally. An opened library page is updated; saving another PDF/page creates a new entry. Other pages are preserved. New PDF imports also retain the original PDF for continued tracing.
+5. **Download backup** saves the selected stored page as a project file. Use the toolbar's **Save project** to back up unsaved editor changes. Keep your original PDFs as well.
+6. **Remove page** deletes that stored snapshot after confirmation. The stored PDF is removed when no saved pages use it. Open editor work and downloaded files remain available.
+
+The library belongs to this browser profile on this site address. Other visitors see their own empty library. It does not sync between devices, browsers, the GitHub Pages site, the ChatGPT Site or the offline HTML. Import the folder once in each place you use. Keep your browser profile and local folder private to your OS account. Clearing site data or using a temporary/private browsing profile can remove saved data, so keep downloaded backups. Raster projects always require a fresh overlay and scale acknowledgement after reopening.
+
 ## Try the reviewed sample
 
 1. Open the utility and click **Load reviewed YOMMY sample** (or **Explore reviewed sample** in the empty preview).
