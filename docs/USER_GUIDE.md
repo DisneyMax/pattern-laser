@@ -6,14 +6,16 @@ Convert leather-pattern PDFs into SVG geometry for xTool Studio. Start with the 
 
 ## My local pattern library
 
-1. Expand **My local pattern library** at the top of the left sidebar.
-2. To import an existing private library, extract its ZIP first, click **Import library folder**, and select the whole extracted folder containing `manifest.json`. Original PDFs and saved page projects are copied into this browser. Nothing is uploaded. Reimporting the same folder preserves your saved edits.
-3. Search by filename, library ID or page number. Choose a page, then click **Open saved page**. Save your current work first; opening replaces the editor. Its stored source PDF is attached when its fingerprint and dimensions match. Legacy projects without a source fingerprint can still reopen their geometry.
-4. Click **Save current page to library** to save edits locally. An opened library page is updated; saving another PDF/page creates a new entry. Other pages are preserved. New PDF imports also retain the original PDF for continued tracing.
-5. **Download backup** saves the selected stored page as a project file. Use the toolbar's **Save project** to back up unsaved editor changes. Keep your original PDFs as well.
-6. **Remove page** deletes that stored snapshot after confirmation. The stored PDF is removed when no saved pages use it. Open editor work and downloaded files remain available.
+1. Expand **My local pattern library**. Use **Save destination** to choose browser storage or a local folder.
+2. Click **Choose library folder** in recent desktop Chrome or Edge and grant read/write access. The utility creates a `PatternLaserLibrary` subfolder for its catalog, project revisions and source-PDF copies. You can later select that managed folder directly. A disconnected folder stays selected until you reconnect or deliberately switch destinations.
+3. Open a PDF/project and click **Save current page to library**. Saving an opened library project updates it; **Save a copy** creates an independent entry. The displayed destination is used for every save. Attached PDFs are retained locally for more tracing.
+4. Use **Add existing projects** to add one or more compatible project JSON files. Each valid file is copied separately; invalid files are reported. Legacy projects and snapshots without attached PDFs remain editable. **Import library folder** imports the earlier downloaded offline-library format and preserves existing saved entries.
+5. Search for and select a saved page. **Open saved page** replaces current editor work, so save that work first. Stored source PDFs are attached only after fingerprint/page-size validation. **Download backup** downloads the selected saved snapshot; the toolbar's **Save project** downloads current editor work.
+6. Use **Rename saved project** to change a stored title. **Copy browser library here** copies browser projects into the connected folder while keeping their browser originals.
+7. If folder access expires, use **Reconnect folder**. **Refresh library** reads changes made by another window. A conflict blocks an overwrite; refresh or use **Save a copy**. **Recover unlisted projects** can recover valid snapshots left by interrupted writes or copied into the managed project folder.
+8. **Remove page** deletes that saved entry after confirmation. Browser source PDFs are removed when unused; folder PDFs remain as local backups. Current editor work, imported originals and unrelated files are retained.
 
-The library belongs to this browser profile on this site address. Other visitors see their own empty library. It does not sync between devices, browsers, the GitHub Pages site, the ChatGPT Site or the offline HTML. Import the folder once in each place you use. Keep your browser profile and local folder private to your OS account. Clearing site data or using a temporary/private browsing profile can remove saved data, so keep downloaded backups. Raster projects always require a fresh overlay and scale acknowledgement after reopening.
+Browser storage belongs to this profile and site address. Clearing browser data can remove its projects and remembered folder permission, but does not delete folder-library files. Choose the folder again to reopen them. Keep your profile/folder private to your OS account and keep backups. No project/PDF uploads, account storage, Git commits or synchronization occur when using the library. Folder picking may be blocked inside embedded browsers; open the utility in a supported browser tab. Existing browser storage and project downloads remain available.
 
 ## Practice with the reviewed sample
 
@@ -157,6 +159,18 @@ For geometry repairs:
 - **Undo** restores the previous geometry edit. The session retains up to 25 edits. Ctrl+Z or Command+Z works when you are not typing in a field.
 
 “Ambiguous branches remain separate” means a junction offers more than one possible continuation. The tool leaves those paths separate for you to inspect. It is a review message. Remove an unwanted construction branch or select only the intended open segments before trying Join again. Assigning an open path does not close it; export can retain explicitly assigned open cuts.
+
+## Adjust straight-row stitch spacing
+
+1. Select at least three confirmed round **Stitch holes** in one continuous straight row. Manual stitch assignments are supported. Include interior holes and resolve overlapping duplicates first. Whole-piece groups may contain several rows and hardware, so narrow the selection before spacing edits.
+2. In **Selected geometry → Stitch spacing**, inspect the current count, row length and estimated spacing. Enter **Requested spacing · mm** in final-output millimetres.
+3. Click **Preview spacing**. The first and last centers remain fixed; a whole number of intervals is fitted between them. Inspect the dashed blue proposed holes and the requested/actual spacing and before/after counts. Diameter remains an independent setting.
+4. Click **Apply spacing** or **Cancel**. Escape cancels a preview. Apply creates one Undo step; Undo restores the original row and prior raster acknowledgement.
+5. Check the overlay and matching seams, then save the project to a file or either library destination. Spacing metadata is included in project snapshots and the geometry report. SVG export includes the resulting holes only.
+
+This release supports straight rows with compatible round holes. Curves, mixed hole sizes, hardware marks and ambiguous/disconnected selections need separate editing. Generated endpoint-only two-hole rows can be respaced again. Exact requested spacing may not fit fixed endpoints; the preview always shows the actual result. Calibration is included in placement. Changing scale or diameter later changes output dimensions normally; the report distinguishes spacing at the edit scale from current spacing.
+
+Raster-derived edits require a fresh overlay/scale acknowledgement. Matching seams on another piece are not changed automatically. Rebuild from source, retracing and conversion-engine changes can reset these working-geometry edits; save before experimenting.
 
 ## 6. Verify physical scale
 
