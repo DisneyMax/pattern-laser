@@ -40,9 +40,34 @@ The reviewed YOMMY project contains five outer contours, 438 stitch-hole contour
 4. Click **Apply spacing** or **Cancel**. Escape cancels a preview. Apply creates one Undo step; Undo restores the original row and prior raster acknowledgement.
 5. Check the overlay and matching seams, then save the project to a file or either library destination. Spacing metadata is included in project snapshots and the geometry report. SVG export includes the resulting holes only.
 
-This release supports straight rows with compatible round holes. Curves, mixed hole sizes, hardware marks and ambiguous/disconnected selections need separate editing. Generated endpoint-only two-hole rows can be respaced again. Exact requested spacing may not fit fixed endpoints; the preview always shows the actual result. Calibration is included in placement. Changing scale or diameter later changes output dimensions normally; the report distinguishes spacing at the edit scale from current spacing.
+Straight mode supports compatible round holes; mixed sizes and hardware need separate edits. Curves and loops use the route workflow below. Generated endpoint-only two-hole rows can be respaced again. Exact requested spacing may not fit fixed endpoints; the preview always shows the actual result. Calibration is included in placement. Changing scale or diameter later changes output dimensions normally; the report distinguishes spacing at the edit scale from current spacing.
 
-Raster-derived edits require a fresh overlay/scale acknowledgement. Matching seams on another piece are not changed automatically. Rebuild from source, retracing and conversion-engine changes can reset these working-geometry edits; save before experimenting.
+Raster-derived edits require a fresh overlay/scale acknowledgement. Independent spacing edits do not change other pieces; use Matching seams to link them. Rebuild from source, retracing and conversion-engine changes can reset these working-geometry edits; save before experimenting.
+
+## Curves, corner anchors and closed loops
+
+1. Select confirmed round Stitch holes in one seam. For a PDF stitching guide, also select exactly one guide path and choose **Selected stitching guide**. The guide must follow the holes; selecting an inset row with its outer cut edge is rejected.
+2. Choose **Hole-center curve · approximate**, **Closed loop · approximate**, or **Selected stitching guide** under Stitch spacing. The green line shows the proposed route. Fitted hole-center routes approximate the missing original design line; an explicit guide is preferable when available.
+3. Inspect **Corner anchors**. Candidate pins come from turns in the source-hole positions. Ctrl/Command adds or removes pinned holes. Open endpoints always stay fixed. Pins divide the row into sections with separate whole interval counts.
+4. For a loop, choose **Loop start hole** and its traversal direction. The start is generated once, without a duplicate end hole.
+5. Check **I checked the green route, start and corner anchors**, enter target spacing, and preview. Distances are measured along the route, rather than as straight chords between holes. Inspect actual spacing for every pinned section before Apply.
+6. Apply or cancel normally. Geometry, pins, route definition and spacing metadata survive project and library saves; Undo restores the original row. Changes to selection, route, calibration or diameter invalidate the pending preview/review.
+
+Branches, disconnected selections, competing rows, unselected holes on the route, excessive geometry and proposed overlaps are rejected. Narrow the selection or supply an explicit guide instead of relying on a guessed connection.
+
+## Matching seams across pieces or pages
+
+1. Select seam A and configure/confirm its stitching route. Expand **Matching seams** and click **Pin selected seam A**.
+2. Select its corresponding seam B. You may open another PDF page or project while A is pinned. Configure B's route and click **Pin selected seam B**.
+3. Compare both mini previews, including the starts and numbered corner pins. Their open/closed types and corresponding anchor counts must match. Use **Reverse B relative to its pinned route** when necessary, then confirm the correspondence.
+4. Enter **Requested paired spacing · mm** and click **Preview both seams**. Every corresponding section gets the same hole/interval count. Different lengths can have different actual spacing; the preview shows both. Matching counts alone do not guarantee alignment or leather fit.
+5. **Apply both seams** updates both rows in one transaction and one Undo step, including across pages. All other geometry stays. **Clear pinned selection** cancels a proposed pairing without unlinking saved pairs.
+6. Use **Open seam A page** and **Open seam B page** to switch retained working pages. Review operations and physical scale on every linked page. Reopened raster snapshots require fresh acknowledgement; review A, then B, and use the paired export buttons to export either reviewed page without reopening it again.
+7. **Export A page SVG** and **Export B page SVG** export complete pages after all connected pages pass review. Missing or independently edited linked holes block export until the pair is re-previewed or explicitly unlinked. Changing a linked page’s scale or hole-diameter override also requires a paired preview at the new settings.
+8. Save the complete project before leaving the assembly. Project snapshots retain linked page geometry/previews and pair definitions (up to 12 pages within the 40 MB project limit). Browser and folder libraries also retain available original PDFs for all linked pages. JSON backups retain geometry, not embedded original PDF bytes; keep the PDFs too.
+9. Choose a saved pair to change its pitch or reverse B. To redefine its route or corner pins, unlink it first and pin both rows again. **Unlink pair · keep holes** removes the relationship from both pages while retaining positions, with Undo. A page whose assembly data is missing can be explicitly unlinked to recover independent editing.
+
+Use the matching-page buttons to navigate an applied assembly. Opening an unrelated PDF/project normally starts another editing session; save first. Link metadata and actual per-page spacing are included in the geometry report. All assembly and PDF data stay local; no uploads or synchronization are added.
 
 ## Develop and build
 

@@ -1,6 +1,7 @@
+import {stitchRouteKey,previewRoutedSpacing,applyRoutedSpacing} from './stitch-routes.mjs';
 import {circleInfo,refresh} from './geometry.mjs';
 const stitchMedian=a=>{const b=[...a].sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2;};
-export const stitchSpacingKey=(objects,ids,options)=>JSON.stringify([objects,[...ids].sort(),options.scale,options.holeDiameter??null]);
+export const stitchSpacingKey=stitchRouteKey;
 export function analyzeStitchRow(objects,ids,{scale=1,holeDiameter=null}={}){
  if(!Number.isFinite(scale)||scale<=0)throw new Error('Calibrate to a positive output scale first.');
  if(holeDiameter!==null&&(!Number.isFinite(holeDiameter)||holeDiameter<.25||holeDiameter>5))throw new Error('Choose a hole diameter from 0.25 to 5 mm.');
@@ -24,6 +25,7 @@ export function analyzeStitchRow(objects,ids,{scale=1,holeDiameter=null}={}){
  return {marks,first,last,dx,dy,lengthMm:length*scale,currentSpacingMm:pitch*scale,diameterMm:diameter*scale,effectiveDiameterMm:effectiveDiameter};
 }
 export function previewStitchSpacing(objects,ids,requestedMm,options={scale:1}){
+ if(options.routeMode&&options.routeMode!=='straight')return previewRoutedSpacing(objects,ids,requestedMm,options);
  const row=analyzeStitchRow(objects,ids,options),{scale=1,holeDiameter=null}=options;
  if(!Number.isFinite(requestedMm)||requestedMm<=0)throw new Error('Enter a positive spacing in millimetres.');
  const ratio=row.lengthMm/requestedMm;if(!Number.isFinite(ratio)||ratio>1499)throw new Error('That spacing would exceed the 1500-hole row limit.');
@@ -42,9 +44,10 @@ export function previewStitchSpacing(objects,ids,requestedMm,options={scale:1}){
  return {beforeKey:stitchSpacingKey(objects,ids,{scale,holeDiameter}),ids:[...chosenIds],objects:proposed,requestedMm,scale,holeDiameter,meta,summary:`Requested ${requestedMm.toFixed(2)} mm · actual ${actualMm.toFixed(2)} mm · ${row.marks.length} → ${count} holes. Endpoints fixed; diameter unchanged.`};
 }
 export function applyStitchSpacing(objects,preview,options={scale:1,holeDiameter:null}){
+ if(preview?.kind==='route')return applyRoutedSpacing(objects,preview,options);
  if(!preview||preview.beforeKey!==stitchSpacingKey(objects,preview.ids,options))throw new Error('The pattern, selection, scale or diameter changed. Preview spacing again.');
  // Recompute from validated source data; caller-supplied replacement geometry is never trusted.
  const checked=previewStitchSpacing(objects,preview.ids,preview.requestedMm,options),ids=new Set(checked.ids);
  return [...objects.filter(o=>!ids.has(o.id)),...checked.objects];
 }
-export function stitchSpacingEdits(objects,scale=1){return [...new Map(objects.filter(o=>o.stitchSpacing).map(o=>[o.stitchSpacing.id,o.stitchSpacing])).values()].map(edit=>({...edit,currentSpacingMm:edit.actualMm*scale/edit.scaleAtEdit}));}
+export function stitchSpacingEdits(objects,scale=1){return [...new Map(objects.filter(o=>o.stitchSpacing).map(o=>[o.stitchSpacing.id,o.stitchSpacing])).values()].map(edit=>({...edit,currentSpacingMm:edit.actualMm*scale/edit.scaleAtEdit,currentSectionSpacings:edit.sectionSpacings?.map(n=>n*scale/edit.scaleAtEdit)}));}

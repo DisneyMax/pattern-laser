@@ -10,6 +10,27 @@ export function createHelpButton(text,name='this control'){
 }
 export function makeHelpRow(label,text,name){const row=document.createElement('div');row.className='help-check-row';setHelp(label,text);row.append(label,createHelpButton(text,name));return row;}
 export const CONTROL_HELP={
+ stitchRouteMode:'Choose Straight row, an approximate curve fitted through selected hole centers, a closed loop, or exactly one selected stitching-guide path. Green routes and corner anchors must be inspected before editing.',
+ stitchStart:'Choose the start hole of a closed loop. The starting position occurs once. Open-row endpoints stay fixed; use traversal direction to swap their correspondence.',
+ stitchDirection:'Reverse route traversal while keeping its geometry. This changes which start and corner anchors correspond when pairing seams.',
+ stitchAnchors:'Selected source holes stay exactly at these corner positions. Sharp corners are selected initially. Use Ctrl/Command to select or deselect pins; matching seams need corresponding pins in traversal order.',
+ stitchRouteConfirmed:'Confirm the green route, start and numbered pins against the PDF. Fitted hole-center curves are approximate. Selection, route or geometry changes require confirmation again.',
+ pinMatchingA:'Pin one selected confirmed stitching row and its current page as seam A. For curves, first choose and confirm its route. Then select the corresponding row on this or another PDF page/project.',
+ pinMatchingB:'Pin the corresponding row as seam B. Both rows need matching open/closed types and corresponding corner-anchor counts. Shared counts do not guarantee leather fit.',
+ clearMatchingPins:'Clear the proposed A/B selection without unlinking existing saved pairs or changing hole geometry. You can then pin a new seam A.',
+ loadMatchingA:'Open the retained seam A page including its working edits and optional stored original PDF. Raster review must be acknowledged again after opening.',
+ loadMatchingB:'Open the retained seam B page including its working edits and optional stored original PDF. Raster review must be acknowledged again after opening.',
+ matchingPitch:'Target spacing in final millimetres. Each corresponding anchored section receives the same interval count on both seams, chosen using both lengths. Actual spacing is displayed separately.',
+ matchingReverseB:'Reverse B relative to the route you pinned. Check that the starts and all numbered corner pins correspond to A before previewing.',
+ matchingConfirmed:'Confirm that start and corner pins identify corresponding places on both pieces. Matching counts alone do not establish correct orientation, alignment or fit.',
+ previewMatching:'Preview both rows without editing either page. Shared hole counts are fitted per corresponding anchored section. All other geometry is retained.',
+ applyMatching:'Apply both rows as one transaction and one Undo step, including across pages. Source snapshots, links and optional PDF attachments are retained by complete-project and library saves.',
+ cancelMatching:'Discard both proposed rows without changing geometry, page snapshots, saved links or Undo history. Escape also cancels.',
+ exportMatchingA:'Export the complete seam A page as SVG after every linked page passes operation and scale review. Only the working page or explicitly reviewed retained snapshots are exported.',
+ exportMatchingB:'Export the complete seam B page as SVG after every linked page passes operation and scale review. Hole counts correspond per anchored section.',
+ matchingLink:'Choose a saved matching pair to change its pitch, reverse B or unlink it. To redefine routes or corner pins, unlink and pin both rows again. Complete projects retain up to twelve pages locally.',
+ unlinkMatching:'Remove the selected pair relationship from both pages while retaining all hole positions. One Undo step restores the link. Missing-assembly holes can be explicitly unlinked on this page.',
+
  libraryDestination:'Choose browser storage or a connected local folder. Saves use the displayed destination. A disconnected folder does not silently fall back to browser storage.',
  libraryChooseFolder:'Choose a local directory and grant read/write access. Projects are saved in its PatternLaserLibrary subfolder. Requires recent desktop Chrome or Edge in a browser tab.',
  libraryReconnect:'Grant access again to the remembered directory. Browsers may require this after restarting. Choosing the same folder recovers its projects even after browser storage has been cleared.',
@@ -21,7 +42,7 @@ export const CONTROL_HELP={
  libraryRefresh:'Read the saved catalog again without replacing current editor work. Use this after another window changes the library.',
  libraryRecover:'Scan the managed projects folder for valid unlisted snapshots left by interrupted saves or copied there manually. Current entries and their historical revisions are preserved.',
 
- stitchPitch:'Requested center-to-center spacing in output millimetres. Straight round-hole rows only. Endpoints stay fixed, so actual spacing may differ slightly. Hole diameter is independent.',
+ stitchPitch:'Requested center-to-center spacing in output millimetres. Spacing along the chosen route. Open endpoints and selected anchors stay fixed, so actual spacing may differ slightly. Hole diameter is independent.',
  previewSpacing:'Preview evenly redistributed holes in one selected straight row. Select at least three confirmed round Stitch holes, including all interior holes. Resolve duplicates first. Manual stitch assignments are eligible.',
  applySpacing:'Replace only the selected row with the previewed holes. Creates one Undo step and resets raster review. Matching seams on other pieces are not changed automatically. Rebuilding or retracing can discard this edit.',
  cancelSpacing:'Discard the spacing preview without changing hole geometry, operations or Undo history. Escape also cancels.',
