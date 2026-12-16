@@ -4,7 +4,7 @@ const srMedian=a=>{const v=[...a].sort((x,y)=>x-y);return (v[Math.floor((v.lengt
 export function stitchRouteKey(objects,ids,o={}){const mode=o.routeMode||'straight';return JSON.stringify([objects,[...ids].sort(),o.scale??1,o.holeDiameter??null,mode,...(mode==='straight'?[]:[o.anchorIds??null,o.startId||'',!!o.reverse,!!o.routeConfirmed])]);}
 function srPolyline(points){if(!Array.isArray(points)||points.length>10000||points.some(p=>!Array.isArray(p)||p.length!==2||p.some(n=>!Number.isFinite(n)||Math.abs(n)>1e6)))throw Error('Route geometry is invalid or too complex. Select a shorter stitching guide.');const clean=points.filter((p,i)=>!i||srDist(p,points[i-1])>1e-9);if(clean.length<2)throw Error('The stitching route has no length.');let total=0;const lengths=[0];for(let i=1;i<clean.length;i++){total+=srDist(clean[i-1],clean[i]);lengths.push(total);}return {points:clean,lengths,total};}
 function srAt(path,t){t=Math.max(0,Math.min(path.total,t));let lo=1,hi=path.points.length-1;while(lo<hi){const m=(lo+hi)>>1;if(path.lengths[m]<t)lo=m+1;else hi=m;}const i=lo,a=path.points[i-1],b=path.points[i],u=(t-path.lengths[i-1])/(path.lengths[i]-path.lengths[i-1]);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
-function srProject(path,p){let best={distance:Infinity,t:0};for(let i=1;i<path.points.length;i++){const a=path.points[i-1],b=path.points[i],dx=b[0]-a[0],dy=b[1]-a[1],q=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy))),point=[a[0]+q*dx,a[1]+q*dy],distance=srDist(point,p);if(distance<best.distance)best={distance,t:path.lengths[i-1]+q*(path.lengths[i]-path.lengths[i-1])};}return best;}
+function srProject(path,p){let best={distance:Infinity,t:0};for(let i=1;i<path.points.length;i++){const a=path.points[i-1],b=path.points[i],dx=b[0]-a[0],dy=b[1]-a[1],q=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy))),point=[a[0]+q*dx,a[1]+q*dy],distance=srDist(point,p);if(distance<best.distance-1e-9)best={distance,t:path.lengths[i-1]+q*(path.lengths[i]-path.lengths[i-1])};}return best;}
 function srSlice(path,a,b){return srPolyline([srAt(path,a),...path.points.filter((p,i)=>path.lengths[i]>a+1e-8&&path.lengths[i]<b-1e-8),srAt(path,b)]).points;}
 function srBezier(a,b,c,d,tol,out,depth=0){const line=srDist(a,d),flat=p=>line?Math.abs((d[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(d[1]-a[1]))/line:srDist(p,a);if(depth>=14||Math.max(flat(b),flat(c))<=tol){out.push(d);return;}const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],ab=mid(a,b),bc=mid(b,c),cd=mid(c,d),abc=mid(ab,bc),bcd=mid(bc,cd),m=mid(abc,bcd);srBezier(a,ab,abc,m,tol,out,depth+1);srBezier(m,bcd,cd,d,tol,out,depth+1);if(out.length>10000)throw Error('Choose a shorter stitching guide.');}
 function srGuide(cmds,tol){const out=[];let current,start;for(const c of cmds){if(c[0]==='M'){if(out.length)throw Error('Select a guide with one continuous subpath.');current=[c[1],c[2]];start=current;out.push(current);}else if(c[0]==='L'){current=[c[1],c[2]];out.push(current);}else if(c[0]==='C'){const end=[c[5],c[6]];srBezier(current,[c[1],c[2]],[c[3],c[4]],end,tol,out);current=end;}else if(c[0]==='Q'){const q=[c[1],c[2]],end=[c[3],c[4]],b=current.map((x,i)=>x+(q[i]-x)*2/3),d=end.map((x,i)=>x+(q[i]-x)*2/3);srBezier(current,b,d,end,tol,out);current=end;}else if(c[0]==='Z'){out.push(start);current=start;}else throw Error('Unsupported stitching-guide command.');}return srPolyline(out);}
@@ -14,7 +14,30 @@ function srOrder(marks,closed){const graph=marks.map(()=>[]),nearest=marks.map((
  while(!order.includes(current)){order.push(current);const next=graph[current].filter(i=>i!==previous).sort((i,j)=>marks[i].o.id.localeCompare(marks[j].o.id))[0];previous=current;current=next;if(current===undefined)break;}
  if(order.length!==marks.length)throw Error('Selection contains disconnected stitching rows. Narrow it or select a guide.');return order.map(i=>marks[i]);}
 function srCorners(marks,closed){return marks.filter((m,i)=>{if(!closed&&(i===0||i===marks.length-1))return false;const a=marks[(i-1+marks.length)%marks.length].p,b=marks[(i+1)%marks.length].p,u=[m.p[0]-a[0],m.p[1]-a[1]],v=[b[0]-m.p[0],b[1]-m.p[1]];return (u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v))<Math.cos(35*Math.PI/180);}).map(m=>m.o.id);}
-function srFit(marks,closed,corners,tol){const out=[marks[0].p],n=marks.length;for(let i=0;i<(closed?n:n-1);i++){const a=marks[i],b=marks[(i+1)%n],prev=marks[(i-1+n)%n],next=marks[(i+2)%n],span=srDist(a.p,b.p);const tangent=(point,neighbor,other,edge)=>edge||corners.includes(point.o.id)?neighbor.p.map((x,j)=>x-point.p[j]):neighbor.p.map((x,j)=>(x-other.p[j])/2);const ta=tangent(a,b,prev,!closed&&i===0),tb=tangent(b,a,next,!closed&&i+1===n-1),limit=v=>{const len=Math.hypot(...v);return v.map(x=>x*Math.min(1,span/len));},va=limit(ta),vb=limit(tb);srBezier(a.p,a.p.map((x,j)=>x+va[j]/3),b.p.map((x,j)=>x+vb[j]/3),b.p,tol,out);}return srPolyline(out);}
+function srFit(marks,closed,corners,tol){
+ const out=[marks[0].p],n=marks.length,straight=new Set();
+ for(let i=closed?0:1;i<(closed?n:n-1);i++){
+  const a=marks[(i-1+n)%n].p,b=marks[i].p,c=marks[(i+1)%n].p,dx=c[0]-a[0],dy=c[1]-a[1],length=srDist(a,c);
+  const projection=(b[0]-a[0])*dx+(b[1]-a[1])*dy;
+  if(length&&projection>0&&projection<length*length&&Math.abs(dx*(b[1]-a[1])-dy*(b[0]-a[0]))/length<=tol){straight.add((i-1+n)%n);straight.add(i);}
+ }
+ // Limit each coordinate independently: a centered tangent can pull a flat
+ // stitch row sideways before a bend. Harmonic slopes preserve flat runs and
+ // cannot invent extrema beyond the neighboring hole centers.
+ const tangent=(point,neighbor,other,edge)=>{
+  const outgoing=neighbor.p.map((x,j)=>x-point.p[j]);
+  if(edge||corners.includes(point.o.id))return outgoing;
+  return outgoing.map((v,j)=>{const incoming=point.p[j]-other.p[j];return incoming*v>0?2*incoming*v/(incoming+v):0;});
+ };
+ for(let i=0;i<(closed?n:n-1);i++){
+  const a=marks[i],b=marks[(i+1)%n],prev=marks[(i-1+n)%n],next=marks[(i+2)%n],span=srDist(a.p,b.p);
+  if(straight.has(i)){out.push(b.p);continue;}
+  const limit=v=>{const len=Math.hypot(...v);return len?v.map(x=>x*Math.min(1,span/len)):v;};
+  const va=limit(tangent(a,b,prev,!closed&&i===0)),vb=limit(tangent(b,a,next,!closed&&i+1===n-1));
+  srBezier(a.p,a.p.map((x,j)=>x+va[j]/3),b.p.map((x,j)=>x+vb[j]/3),b.p,tol,out);
+ }
+ return srPolyline(out);
+}
 export function analyzeStitchRoute(objects,ids,options={}){
  const {scale=1,holeDiameter=null,routeMode='curve',reverse=false,startId='',anchorIds=null}=options;if(!['straight','curve','loop','guide'].includes(routeMode))throw Error('Choose a supported stitching route.');if(!Number.isFinite(scale)||scale<=0)throw Error('Choose a positive output scale.');if(holeDiameter!==null&&(!Number.isFinite(holeDiameter)||holeDiameter<.25||holeDiameter>5))throw Error('Choose a hole diameter from 0.25 to 5 mm.');
  const selection=new Set(ids),all=objects.filter(o=>selection.has(o.id)),chosen=all.filter(o=>o.layer==='holes'),guides=all.filter(o=>o.layer!=='holes');if(all.length!==selection.size||chosen.length<3&&!(chosen.length===2&&chosen.every(o=>o.stitchSpacing)))throw Error('Select at least three confirmed round Stitch holes.');if(chosen.length>1500)throw Error('Maximum 1500 selected holes.');if(routeMode==='guide'?guides.length!==1:guides.length)throw Error('Guide mode needs exactly one non-hole guide; other modes need only Stitch holes.');

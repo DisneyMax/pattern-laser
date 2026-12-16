@@ -3,6 +3,23 @@ const curve=(r=20,n=9)=>Array.from({length:n},(_,i)=>roundMark('h'+i,30+r*Math.c
 const ids=a=>a.filter(o=>o.layer==='holes').map(o=>o.id),opt={scale:1,holeDiameter:null,routeMode:'curve',routeConfirmed:true};let count=0;const test=(n,f)=>{f();count++;console.log('PASS',n);};
 test('Curved holes follow a visible fitted route and retain both endpoints',()=>{const o=curve(),before=structuredClone(o),row=analyzeStitchRoute(o,ids(o),opt),p=previewRoutedSpacing(o,ids(o),4,opt);assert.ok(Math.abs(row.lengthMm-10*Math.PI)<.06);assert.equal(p.objects.length,9);const a=circleInfo(p.objects[0]),b=circleInfo(p.objects.at(-1));assert.ok([[a.cx,a.cy],[b.cx,b.cy]].some(p=>Math.hypot(p[0]-50,p[1]-30)<1e-8));assert.ok([[a.cx,a.cy],[b.cx,b.cy]].some(p=>Math.hypot(p[0]-30,p[1]-50)<1e-8));assert.deepEqual(o,before);assert.equal(applyRoutedSpacing(o,p,opt).length,9);});
 test('Right-angle anchors retain a hole exactly at the corner',()=>{const o=[[10,10],[14,10],[18,10],[18,14],[18,18]].map((p,i)=>roundMark('L'+i,...p,1,{layer:'holes'})),p=previewRoutedSpacing(o,ids(o),5,opt);assert.equal(p.meta.sectionCounts.length,2);assert.ok(p.objects.some(o=>{const c=circleInfo(o);return c.cx===18&&c.cy===10;}));});
+test('A smooth unpinned bend cannot bow adjoining straight rows, including rotated rows',()=>{
+ const source=[[0,0],[6,0],[12,0],[18,0],[23,1],[27,5],[28,10],[28,16],[28,22],[28,28]];
+ for(const angle of [0,.47,Math.PI/2]){
+  const rotate=([x,y])=>[50+x*Math.cos(angle)-y*Math.sin(angle),50+x*Math.sin(angle)+y*Math.cos(angle)],unrotate=([x,y])=>[(x-50)*Math.cos(angle)+(y-50)*Math.sin(angle),-(x-50)*Math.sin(angle)+(y-50)*Math.cos(angle)];
+  const o=source.map((p,i)=>roundMark('bend'+i,...rotate(p),1,{layer:'holes'})),options={...opt,anchorIds:[]},row=analyzeStitchRoute(o,ids(o),options),p=previewRoutedSpacing(o,ids(o),4,options);
+  for(const point of [...row.route,...p.objects.map(o=>{const c=circleInfo(o);return [c.cx,c.cy];})]){
+   const [x,y]=unrotate(point);
+   if(x>=-1e-8&&x<=18-1e-8)assert.ok(Math.abs(y)<1e-8,'horizontal run must stay on its line');
+   if(y>=10+1e-8&&y<=28+1e-8)assert.ok(Math.abs(x-28)<1e-8,'vertical run must stay on its line');
+  }
+  assert.equal(p.meta.sectionCounts.length,1);
+ }
+});
+test('Fitted bends stay within source-coordinate bounds despite small raster jitter',()=>{
+ const points=[[0,.002],[6,0],[12,.003],[18,0],[23,1],[27,5],[28,10],[28.003,16],[28,22],[27.99,28],[25,33]],o=points.map((p,i)=>roundMark('noisy'+i,p[0]+50,p[1]+50,1,{layer:'holes'})),options={...opt,anchorIds:[]},row=analyzeStitchRoute(o,ids(o),options);
+ for(const [x,y]of row.route){assert.ok(x>=50-1e-9&&x<=78.003+1e-9);assert.ok(y>=50-1e-9&&y<=83+1e-9);if(x<=68&&y<51)assert.ok(y<=50.003+1e-9);}
+});
 test('Closed loops have an explicit start/direction and never duplicate the starting hole',()=>{const o=Array.from({length:12},(_,i)=>roundMark('c'+i,30+20*Math.cos(i*Math.PI/6),30+20*Math.sin(i*Math.PI/6),1,{layer:'holes'})),options={...opt,routeMode:'loop',startId:'c0',reverse:true},p=previewRoutedSpacing(o,ids(o),5,options),centers=p.objects.map(o=>circleInfo(o));assert.equal(p.meta.closed,true);assert.ok(Math.hypot(centers[0].cx-50,centers[0].cy-30)<1e-8);assert.equal(new Set(centers.map(c=>[c.cx,c.cy].join(','))).size,centers.length);assert.throws(()=>previewRoutedSpacing(o,ids(o),5,opt),/loop|Loop/);});
 test('Selected curved guide is retained; missing route confirmation, incomplete and competing rows reject',()=>{const o=curve();assert.throws(()=>previewRoutedSpacing(o,ids(o),4,{...opt,routeConfirmed:false}),/Check/);assert.throws(()=>analyzeStitchRoute([...o,...curve(25).map(o=>({...o,id:'other'+o.id}))],ids([...o,...curve(25).map(o=>({...o,id:'other'+o.id}))]),opt),/components|rows|branches/);const guide={...markHost('guide'),layer:'score',closed:false,cmds:[['M',50,30],['C',50,41.045695,41.045695,50,30,50],['L',30,50]]};const all=[...o,guide],options={...opt,routeMode:'guide'},p=previewRoutedSpacing(all,[...ids(o),'guide'],4,options),next=applyRoutedSpacing(all,p,options);assert.ok(next.includes(guide));assert.equal(p.meta.approximate,false);});
 const page=(o,name='fixture')=>({format:'pattern-laser-project',version:1,fileName:name+'.pdf',pageInfo:{width:100,height:80,number:1},scale:1,raw:o,vectorRaw:o,objects:o,exportLayers:['cut','holes','hardware','inner','score'],rasterBatches:[],conversionMode:'vector',rasterReviewed:false,settings:{},referenceImage:'',stats:{},warnings:[]});
