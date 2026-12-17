@@ -191,7 +191,15 @@ Set **Edge inset to hole center · mm** (for example, 4 mm) and **Requested spac
 
 Confirm the green route, click **Preview spacing**, inspect the blue proposed holes and actual fitted pitch, then **Apply spacing** or **Cancel**. Undo restores the original row. Apply changes only the selected holes; it preserves cut commands. Inset metadata survives project and local-library saves and can be used with Matching seams.
 
-Raster outlines and flattened curves remain approximate. The route follows their actual geometry, without correcting the design or adding kerf compensation. Invalid/open/clipped cuts, disconnected rows, collapsed or split insets, internal-cut intersections and hole overlaps are rejected. Select at least three holes already following the edge at a roughly consistent margin. Internal fold rows mixed into an edge selection are rejected; use a hole-center curve or explicit stitching guide for those rows. This mode does not create a full closed inset stitching loop.
+Raster outlines and flattened curves remain approximate. The route follows their actual geometry, without correcting the design or adding kerf compensation. Invalid/open/clipped cuts, disconnected rows, collapsed or split insets, internal-cut intersections and hole overlaps are rejected. Select at least three holes already following the edge at a roughly consistent margin. Internal fold rows mixed into an edge selection are rejected; use combined mode for a straight fold row joined to one edge section, or a curve/guide for other internal rows. This mode does not create a full closed inset stitching loop.
+
+## Combine an internal straight row with a cut edge
+
+For an L-shaped seam that crosses an internal fold before following an outer corner, select the **entire continuous seam** and choose **Internal straight row + cut edge**. Choose the surrounding outer cut and inset, then inspect the green route and **Start**, **Join** and **End** markers. Confirm the route, enter target spacing, Preview, and Apply or Cancel.
+
+The internal straight line and its endpoint are retained. A smooth, approximate transition connects it to the edge inset; the other endpoint moves onto the inset. One interval count covers the complete seam, so the join does not force an extra hole or a short last interval. Corner pins are disabled. Use Reverse direction to swap Start and End. The Join marker is a route boundary, not a pinned stitch hole.
+
+Initial selections need at least three holes on the internal straight portion and three on an edge-following portion. Disconnected rows or a curved internal portion are rejected. Inspect the transition: fixed inset applies after the blend, while the internal row keeps its original line. Undo, complete project and local-library saves, re-editing, geometry reports and Matching seams retain the combined definition. Insets remain approximate against raster/flattened cut geometry; check actual spacing and corresponding pieces before cutting.
 
 ## Matching seams across pieces or pages
 
