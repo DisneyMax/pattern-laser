@@ -50,4 +50,4 @@ export function applyStitchSpacing(objects,preview,options={scale:1,holeDiameter
  const checked=previewStitchSpacing(objects,preview.ids,preview.requestedMm,options),ids=new Set(checked.ids);
  return [...objects.filter(o=>!ids.has(o.id)),...checked.objects];
 }
-export function stitchSpacingEdits(objects,scale=1){return [...new Map(objects.filter(o=>o.stitchSpacing).map(o=>[o.stitchSpacing.id,o.stitchSpacing])).values()].map(edit=>({...edit,currentSpacingMm:edit.actualMm*scale/edit.scaleAtEdit,currentSectionSpacings:edit.sectionSpacings?.map(n=>n*scale/edit.scaleAtEdit)}));}
+export function stitchSpacingEdits(objects,scale=1){return [...new Map(objects.filter(o=>o.stitchSpacing).map(o=>[o.stitchSpacing.id,o.stitchSpacing])).values()].map(edit=>({...edit,currentSpacingMm:edit.actualMm*scale/edit.scaleAtEdit,...(edit.routeMode==='edge'?{currentInsetMm:edit.insetMm*scale/edit.scaleAtEdit}:{}),currentSectionSpacings:edit.sectionSpacings?.map(n=>n*scale/edit.scaleAtEdit)}));}

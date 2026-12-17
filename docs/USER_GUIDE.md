@@ -183,6 +183,16 @@ Raster-derived edits require a fresh overlay/scale acknowledgement. Independent 
 
 Branches, disconnected selections, competing rows, unselected holes on the route, excessive geometry and proposed overlaps are rejected. Narrow the selection or supply an explicit guide instead of relying on a guessed connection.
 
+## Follow cut edge: consistent corner inset
+
+Select the confirmed holes in one continuous **open** seam, choose **Follow cut edge · inset** under Stitching route, and choose the surrounding **Outer cut to follow**. Select only the holes; choose the outer cut from the separate control.
+
+Set **Edge inset to hole center · mm** (for example, 4 mm) and **Requested spacing · mm** (for example, 5 mm) separately. Inset is measured to hole centers in final output millimetres. It must exceed the hole radius. The green route offsets the working cut inward, including its rounded corners. Endpoints move onto that inset; corner pins are disabled so the seam uses one continuous spacing section.
+
+Confirm the green route, click **Preview spacing**, inspect the blue proposed holes and actual fitted pitch, then **Apply spacing** or **Cancel**. Undo restores the original row. Apply changes only the selected holes; it preserves cut commands. Inset metadata survives project and local-library saves and can be used with Matching seams.
+
+Raster outlines and flattened curves remain approximate. The route follows their actual geometry, without correcting the design or adding kerf compensation. Invalid/open/clipped cuts, disconnected rows, collapsed or split insets, internal-cut intersections and hole overlaps are rejected. Select at least three holes already following the edge at a roughly consistent margin. Internal fold rows mixed into an edge selection are rejected; use a hole-center curve or explicit stitching guide for those rows. This mode does not create a full closed inset stitching loop.
+
 ## Matching seams across pieces or pages
 
 1. Select seam A and configure/confirm its stitching route. Expand **Matching seams** and click **Pin selected seam A**.

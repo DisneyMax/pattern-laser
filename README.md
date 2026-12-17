@@ -55,6 +55,14 @@ Raster-derived edits require a fresh overlay/scale acknowledgement. Independent 
 
 Branches, disconnected selections, competing rows, unselected holes on the route, excessive geometry and proposed overlaps are rejected. Narrow the selection or supply an explicit guide instead of relying on a guessed connection.
 
+## Follow a cut edge at a fixed inset
+
+For evenly inset rounded corners, select the confirmed holes in **one continuous open seam**, choose **Follow cut edge · inset**, then choose the surrounding **Outer cut to follow**. Do not include the cut in the hole selection. Set **Edge inset to hole center · mm** separately from **Requested spacing · mm** (for example, 4 mm inset and 5 mm target spacing).
+
+The green route follows an inward offset of the cut. Endpoints move onto that inset; this mode uses one section without corner pins. Review the complete route, confirm it, then Preview and Apply. The blue preview and summary show the proposed holes, fitted actual pitch and endpoint movement. Cut commands and unselected holes stay unchanged. Apply has one Undo step; raster geometry requires fresh review. Save projects or use the local library to retain inset metadata. Matching seams can pair two inset routes with shared counts; verify corresponding pieces before cutting.
+
+Inset is measured to **hole centers** in final millimetres. It must exceed the hole radius. Curves are flattened within 0.003 mm at the edit scale; raster outlines remain approximate. The inset follows the working cut geometry, not an inferred ideal circle or laser kerf. Open/clipped cuts, disconnected rows, collapsed/split offsets and proposed collisions with internal cuts or round marks are rejected. Select at least three holes already following the edge at a roughly consistent margin. Internal fold rows mixed into an edge selection are rejected; use a hole-center curve or explicit stitching guide for those rows. Full closed inset stitch loops are not supported in this mode.
+
 ## Matching seams across pieces or pages
 
 1. Select seam A and configure/confirm its stitching route. Expand **Matching seams** and click **Pin selected seam A**.
@@ -95,7 +103,7 @@ Raster tracing approximates the printed design. Review the overlay, operation as
 
 ## Dependencies and sample rights
 
-PDF.js is pinned to 5.6.205 and licensed under Apache 2.0; its license is included in [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/) and embedded in the standalone HTML. Sample patterns retain their original rights. No license for the original application or pattern artwork is granted by this repository.
+PDF.js is pinned to 5.6.205 and licensed under Apache 2.0. Clipper is pinned to 6.4.2 and licensed under Boost 1.0. Both licenses are included in [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/) and embedded in the standalone HTML. The offset engine is bundled locally in both builds. Sample patterns retain their original rights. No license for the original application or pattern artwork is granted by this repository.
 
 ## Automated tests and GitHub Pages
 
