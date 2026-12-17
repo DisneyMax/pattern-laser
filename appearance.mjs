@@ -10,7 +10,9 @@ export function createHelpButton(text,name='this control'){
 }
 export function makeHelpRow(label,text,name){const row=document.createElement('div');row.className='help-check-row';setHelp(label,text);row.append(label,createHelpButton(text,name));return row;}
 export const CONTROL_HELP={
- stitchRouteMode:'Choose Straight row, an approximate curve fitted through selected hole centers, a closed loop, or exactly one selected stitching-guide path. Green routes and corner anchors must be inspected before editing.',
+ stitchRouteMode:'Choose a straight row, fitted hole-center curve, closed loop, selected guide, or Follow cut edge. Edge mode offsets a chosen outer cut inward and moves the row endpoints onto that inset. Inspect the green route before editing.',
+ stitchEdge:'Choose the closed Outer cut surrounding this row. Keep at least three holes in one open section already following this edge selected. Internal fold rows need curve or guide mode. Choose the outline here. The cut commands remain unchanged. Insets that collapse or split the piece are rejected.',
+ stitchInset:'Distance from the cut edge to hole centers in final millimetres, separate from stitch spacing. Endpoints move onto this inset. Edge routes use one section without corner pins. Raster edges and flattened curves remain approximate; inspect the overlay.',
  stitchStart:'Choose the start hole of a closed loop. The starting position occurs once. Open-row endpoints stay fixed; use traversal direction to swap their correspondence.',
  stitchDirection:'Reverse route traversal while keeping its geometry. This changes which start and corner anchors correspond when pairing seams.',
  stitchAnchors:'Selected source holes stay exactly at these corner positions. Sharp corners are selected initially. Use Ctrl/Command to select or deselect pins; matching seams need corresponding pins in traversal order.',
